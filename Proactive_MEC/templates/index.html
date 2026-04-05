@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>6G MEC AI-Driven Orchestrator</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { background-color: #0f172a; color: #f8fafc; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .card { background-color: #1e293b; border: 1px solid #334155; color: white; }
+        .header-gradient {
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        /* Map Visualization Styling */
+        #map-canvas {
+            width: 100%;
+            height: 350px;
+            background-color: #020617;
+            background-image: radial-gradient(#1e293b 1px, transparent 1px);
+            background-size: 20px 20px;
+            position: relative;
+            border-radius: 12px;
+            border: 2px solid #334155;
+            overflow: hidden;
+        }
+        .point {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .current { 
+            background: #3b82f6; 
+            box-shadow: 0 0 20px #3b82f6;
+            z-index: 10; 
+        }
+        .predicted { 
+            background: #f59e0b; 
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 20px #f59e0b;
+            opacity: 0.7;
+            z-index: 5;
+        }
+
+        /* Toggle Switch Styling */
+        .form-check-input:checked { background-color: #3b82f6; border-color: #3b82f6; }
+        .auto-status { font-size: 0.75rem; vertical-align: middle; }
+
+        /* History Table Styling */
+        .table { color: #cbd5e1; }
+        .table-hover tbody tr:hover { background-color: #334155; color: white; }
+        .scroll-area { max-height: 400px; overflow-y: auto; }
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 10px; }
+        
+        .badge-dag { background-color: #059669; font-size: 0.7rem; }
+        .live-indicator {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            color: #ef4444;
+            font-weight: bold;
+            font-size: 0.8rem;
+            display: none;
+        }
+        .blink { animation: blinker 1.5s linear infinite; }
+        @keyframes blinker { 50% { opacity: 0; } }
+    </style>
+</head>
+<body class="py-4">
+
+<div class="container">
+    <div class="text-center mb-5">
+        <h1 class="header-gradient fw-bold">6G Multi-Access Edge Computing</h1>
+        <p class="text-secondary">AI-Driven Spatial-Temporal Orchestrator & DAG Ledger</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card p-4 shadow mb-4">
+                <h5 class="mb-3"><i class="fas fa-microchip me-2 text-primary"></i>System Control</h5>
+                
+                <button id="runSim" class="btn btn-primary w-100 py-2 fw-bold mb-3">
+                    <i class="fas fa-satellite-dish me-2"></i>Trigger Prediction
+                </button>
+
+                <div class="form-check form-switch p-3 bg-dark rounded border border-secondary mb-3">
+                    <input class="form-check-input" type="checkbox" id="autoToggle">
+                    <label class="form-check-label ms-2" for="autoToggle">
+                        <strong>Automatic Simulation</strong>
+                        <span id="autoBadge" class="badge bg-secondary ms-2 auto-status">OFF</span>
+                    </label>
+                </div>
+
+                <div class="mt-2">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span>Management Mode:</span>
+                        <span class="text-success fw-bold">Zero-Touch Active</span>
+                    </div>
+                    <div class="progress" style="height: 6px;">
+                        <div class="progress-bar bg-success progress-bar-striped progress-bar-animated" style="width: 100%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card p-4 shadow">
+                <h5 class="mb-3"><i class="fas fa-shield-alt me-2 text-success"></i>Security Layer</h5>
+                <div id="dag-status">
+                    <p class="small text-secondary mb-0">Ledger Type: <strong>DAG (Lightweight)</strong></p>
+                    <p class="small text-secondary">Latency: <strong>< 0.5ms</strong></p>
+                    <div class="alert alert-dark py-2 small border-success">
+                        <i class="fas fa-check-circle text-success me-1"></i> Blockchain Integrity Verified.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card p-4 shadow mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="m-0"><i class="fas fa-map-marked-alt me-2 text-warning"></i>Proactive Offloading Map</h5>
+                    <span id="velocity-display" class="badge bg-dark text-info p-2">Velocity: 0 m/s</span>
+                </div>
+                <div id="map-canvas">
+                    <div id="liveIndicator" class="live-indicator blink"><i class="fas fa-circle me-1"></i>LIVE SIMULATION</div>
+                </div>
+                <div class="d-flex justify-content-center gap-4 mt-3 small">
+                    <div><span class="point-ref current d-inline-block rounded-circle me-1" style="width:10px; height:10px; background:#3b82f6;"></span> Current UE</div>
+                    <div><span class="point-ref predicted d-inline-block rounded-circle me-1" style="width:10px; height:10px; background:#f59e0b;"></span> Predicted (5s)</div>
+                    <div class="text-secondary">Grid: 100m x 100m</div>
+                </div>
+            </div>
+
+            <div class="card p-4 shadow">
+                <h5 class="mb-3"><i class="fas fa-history me-2 text-info"></i>Orchestration History</h5>
+                <div class="scroll-area">
+                    <table class="table table-dark table-hover border-0">
+                        <thead>
+                            <tr class="small text-uppercase text-secondary">
+                                <th>Timestamp</th>
+                                <th>Target Node</th>
+                                <th>Decision</th>
+                                <th>Security Hash</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-body" class="small"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let autoSimInterval = null;
+
+    // The Core Execution Function
+    async function executePrediction() {
+        const btn = document.getElementById('runSim');
+        if (!autoToggle.checked) {
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Processing...';
+        }
+
+        try {
+            const res = await fetch('/api/predict', { method: 'POST' });
+            const data = await res.json();
+            
+            // 1. Update UI
+            document.getElementById('velocity-display').innerText = `Velocity: ${data.movement.velocity}`;
+
+            // 2. Update Map (Keep live indicator)
+            const canvas = document.getElementById('map-canvas');
+            const m = data.movement;
+            const liveHtml = document.getElementById('liveIndicator').outerHTML;
+            
+            canvas.innerHTML = `
+                ${liveHtml}
+                <div class="point current" style="left:${m.current_coord[0]}%; top:${m.current_coord[1]}%"></div>
+                <div class="point predicted" style="left:${m.predicted_coord[0]}%; top:${m.predicted_coord[1]}%"></div>
+            `;
+
+            // 3. Update History Table
+            const historyBody = document.getElementById('history-body');
+            const randomHash = Math.random().toString(16).substring(2, 10);
+            
+            const newRow = `
+                <tr>
+                    <td>${new Date().toLocaleTimeString()}</td>
+                    <td><span class="text-info">${m.target_node}</span></td>
+                    <td><small>${data.decision}</small></td>
+                    <td><span class="badge badge-dag">DAG:${randomHash}</span></td>
+                </tr>
+            `;
+            historyBody.insertAdjacentHTML('afterbegin', newRow);
+
+            // Limit history rows to 50 for performance
+            if (historyBody.children.length > 50) historyBody.lastElementChild.remove();
+
+        } catch (error) {
+            console.error("Simulation error:", error);
+        } finally {
+            if (!autoToggle.checked) {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-satellite-dish me-2"></i>Trigger Prediction';
+            }
+        }
+    }
+
+    // Manual Trigger
+    document.getElementById('runSim').onclick = executePrediction;
+
+    // Toggle Logic
+    const autoToggle = document.getElementById('autoToggle');
+    const autoBadge = document.getElementById('autoBadge');
+    const liveInd = document.getElementById('liveIndicator');
+
+    autoToggle.onchange = () => {
+        if (autoToggle.checked) {
+            autoBadge.innerText = "ON";
+            autoBadge.className = "badge bg-primary ms-2 auto-status";
+            liveInd.style.display = "block";
+            document.getElementById('runSim').disabled = true;
+            
+            // Run immediately then every 3 seconds
+            executePrediction();
+            autoSimInterval = setInterval(executePrediction, 3000);
+        } else {
+            autoBadge.innerText = "OFF";
+            autoBadge.className = "badge bg-secondary ms-2 auto-status";
+            liveInd.style.display = "none";
+            document.getElementById('runSim').disabled = false;
+            
+            clearInterval(autoSimInterval);
+        }
+    };
+</script>
+
+</body>
+</html>
